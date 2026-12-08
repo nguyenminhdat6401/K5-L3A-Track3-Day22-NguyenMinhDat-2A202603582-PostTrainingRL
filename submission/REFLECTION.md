@@ -1,12 +1,14 @@
 # Phản tư (reflection) Day 22
 
+Bản nháp có hỗ trợ AI. Các nhận định GPU đang chờ kết quả thật; cần đọc lại và tự giải thích được trước khi nộp.
+
 | Câu hỏi | Trả lời |
 |---|---|
-| 1 · Với p̂ = 0,95 và G = 8, xác suất một nhóm là zero-std bằng bao nhiêu, và gradient của nhóm đó bằng bao nhiêu khi beta = 0 (không có KL penalty)? So với `frac_reward_zero_std` khi có log từ run GPU. | _(điền)_ |
-| 2 · Điểm tăng chủ yếu nhờ đúng format hay nhờ tính đúng hơn? Tính accuracy chỉ trên các completion đạt format C1, tức P(đúng | đạt C1), và trích kết quả nếu có run GPU. | _(điền)_ |
-| 3 · Vì sao xếp hạng checkpoint theo pass@1 và theo pass@4 có thể khác nhau? Liên hệ entropy và bảng checkpoint khi có run GPU. | _(điền)_ |
-| 4 · CI 95% DAPO − GRPO chứa 0 hay không khi có run? Xấp xỉ sai số chuẩn (standard error) với 200 bài và nêu giả định để ước lượng cỡ mẫu cho 3 điểm phần trăm. | _(điền)_ |
-| 5 · Dữ liệu, loss, clip, mask và reward cùng đổi. Có thể kết luận đến đâu và phép đối chứng kế tiếp trên dev là gì? | _(điền)_ |
-| 6 · Nếu dùng verifier yếu để chấm reward khi train, metric nào báo động? Vì sao reward train tăng chưa đủ để kết luận? | _(điền)_ |
-| 7 · Với tác vụ thực tế nào nên chọn RLVR, SFT hoặc DPO? Nêu tín hiệu có thể thu, theo slide 92 bài giảng Day 22. | _(điền)_ |
-| Khai báo AI · Công cụ, phần việc đã dùng, cách kiểm lại hoặc ghi không dùng | _(điền)_ |
+| 1 · Zero-std với p=0.95, G=8 | Xác suất = 0.95^8 + 0.05^8 = 0.6634204313281248, khoảng 66.342%. Khi reward cả nhóm bằng nhau, advantage bằng 0; với beta=0, đóng góp gradient của policy objective từ nhóm đó bằng 0. CHƯA ĐO `frac_reward_zero_std` vì chưa chạy GPU; xác suất Bernoulli chỉ là dự đoán dưới giả định các lượt độc lập. |
+| 2 · Format hay tính đúng? | Cần đo P(đúng và đạt C1)/P(đạt C1) trên cùng completion, cùng checkpoint, báo rõ mẫu số; nếu không có completion đạt C1 thì tỷ lệ không xác định. So cả format_rate, accuracy có điều kiện và accuracy chung để tách hai tác động. CHƯA ĐO vì chưa có raw completion GPU. |
+| 3 · pass@1 và pass@4 | pass@1 đo xác suất đúng của một mẫu; pass@4 đo có ít nhất một mẫu đúng khi lấy bốn mẫu. Model đúng rải rác trên nhiều ID có thể khác model rất chắc trên một số ID dù cùng pass@1 trung bình. Entropy cao có thể tăng đa dạng, nhưng cũng sinh lỗi; không đảm bảo pass@4 cao hơn model khác. CHƯA ĐO bảng xếp hạng và entropy. |
+| 4 · CI và cỡ mẫu | CHƯA ĐO CI DAPO − GRPO vì chưa có run. Với 200 bài Bernoulli độc lập, SE một tỷ lệ là sqrt(p(1-p)/200), tối đa 0.03536 (3.54 điểm phần trăm). Muốn biên CI 95% là 3 điểm phần trăm trong trường hợp p=0.5 cần ceil(1.96^2*0.25/0.03^2)=1068 bài. Đây là cỡ mẫu cho độ chính xác của một tỷ lệ, không phải power để phát hiện chênh lệch hai model. So sánh ghép cặp cần phương sai delta hoặc tỷ lệ bất đồng, mức ý nghĩa và power; phân tầng theo họ và tương quan trong họ cũng ảnh hưởng. |
+| 5 · Kết luận và đối chứng | Chỉ kết luận về hai cấu hình tổng thể trên protocol cố định, chưa xác định nguyên nhân riêng của data/loss/clip/mask/reward. Đối chứng kế tiếp trên dev: giữ model, seed, data, ngân sách và mọi cấu hình GRPO, chỉ đổi epsilon_high 0.2 thành 0.28; so clip rate, pass@1 và CI, sau đó lặp nhiều seed. Không chọn thí nghiệm dựa trên held-out. |
+| 6 · Verifier yếu | Báo động khi reward train tăng nhưng strict correctness không tăng, FPR và weak-minus-strict inflation tăng, xuất hiện lỗi format/số bị trích từ metadata. Reward train chỉ đo theo bộ chấm đang tối ưu nên có thể bị khai thác. Cần chấm độc lập bằng verifier chặt và giữ ngân sách đánh giá cố định. |
+| 7 · Chọn RLVR, SFT hay DPO | RLVR phù hợp bài toán có bộ kiểm đáng tin như số học nguyên hoặc code có test; tín hiệu là pass/fail kiểm chứng được. SFT phù hợp khi có cặp input–output chuẩn, cần học format/quy trình, ví dụ chuẩn hóa phiếu từ dữ liệu đã gán nhãn. DPO phù hợp khi thu được các cặp trả lời được ưu tiên/không được ưu tiên, như độ rõ ràng của giải thích, nơi khó có đáp án tự động tuyệt đối. |
+| Khai báo AI | Dùng OpenAI Codex để đọc repo, giải thích quy trình, triển khai các module CP1–CP5 CPU, viết regression test và soạn bản nháp REPORT/REFLECTION. Kiểm lại bằng test công khai, các lệnh checkpoint và kiểm hash frozen. Chưa dùng AI để tạo số liệu GPU; các mục chưa có bằng chứng ghi CHƯA ĐO. Người nộp cần tự đọc, kiểm chứng và giải thích code cùng nội dung phản tư. |

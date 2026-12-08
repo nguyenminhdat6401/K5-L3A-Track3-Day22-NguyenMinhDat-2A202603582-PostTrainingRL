@@ -1,12 +1,12 @@
 # Báo cáo Day 22
 
-| Mục | Nội dung (kèm tệp, step hoặc ID làm nguồn) |
-|---|---|
-| 1 · Môi trường: link fork, commit, GPU (hoặc chỉ CPU), phiên bản Python và TRL | _(điền)_ |
-| 2 · Dữ liệu và calibration (240 ID, dự đoán zero-std) | _(điền)_ |
-| 3 · Trace và 4 metric train của mỗi profile; so `frac_reward_zero_std` với dự đoán; giải thích rollout reuse | _(điền)_ |
-| 4 · Dev và threshold đã chọn; bảng ba checkpoint (base, GRPO, DAPO); CI; quyết định; một lỗi cụ thể theo ID; giới hạn của CI; giới hạn khi hai model khác nhau nhiều thứ cùng lúc | _(điền)_ |
-| 5 · FPR, score inflation, exploit mới, cách vá (mô tả ở đây, không sửa `rlvr/verifiers.py` sau khi lock protocol), và ví dụ câu trả lời đúng vẫn được chấm đúng | _(điền)_ |
-| 6 · Bonus (S1–S4) đã làm, hoặc ghi không làm | _(điền)_ |
+Trạng thái: đã triển khai phần CPU; đang chuẩn bị chạy Colab. Các mục GPU sẽ cập nhật từ run thật, trước khi nộp bản cuối.
 
-Nếu chưa có run GPU, ghi `CHƯA ĐO` ở các mục cần số liệu và nêu lý do. Với mỗi kết quả định lượng, chỉ rõ nguồn, đơn vị và mẫu số.
+| Mục | Nội dung (kèm nguồn) |
+|---|---|
+| 1 · Môi trường | Fork: https://github.com/nguyenminhdat6401/K5-L3A-Track3-Day22-NguyenMinhDat-2A202603582-PostTrainingRL. Laptop Windows, Python 3.11.5, pytest 8.4.2, PyYAML 6.0.3; nguồn `results/preflight.json`. GPU và phiên bản TRL: CHƯA ĐO, chưa chạy Colab. Commit của các lần chạy sẽ ghi sau khi có run thật. |
+| 2 · Dữ liệu và calibration | Seed 22, chọn 240 ID DAPO, cân bằng 4 họ, 60 ID/họ. Lọc 1 ≤ c ≤ 7, ưu tiên c gần 4. Dự đoán tỷ lệ zero-std GRPO = 0.4227459554870923 (42.2746%), DAPO = 0.027721621096134186 (2.7722%); nguồn `results/calibration.json`, trường `predicted_zero_std`. Đây là dự đoán Bernoulli từ calibration base, chưa phải metric train. Split và hash: `results/data/manifest.json`. |
+| 3 · Trace và train | CHƯA ĐO: chưa có run GPU. Cần trích `frac_reward_zero_std`, `completions/clipped_ratio`, `entropy`, `clip_ratio/region_mean` ở ít nhất hai step/profile từ `results/own/*_log.jsonl`, đối chiếu trace. Rollout reuse = 2: dùng cùng rollout cho hai lượt update; lượt sau policy đã thay đổi nên ratio có thể khác 1. Correctness cho 0/1, format cho 0/0.1, DAPO thêm phạt độ dài từ 112 tới 128 token; phân tích riêng từng thành phần khi có log. |
+| 4 · Đánh giá và quyết định | CHƯA ĐO: chưa có completion dev hoặc held-out. Chưa chọn threshold, chưa lock protocol, `ACCEPTANCE.yaml` giữ null. Phải chọn threshold bằng dev rồi commit protocol trước khi chạy held-out. Chưa có bảng base/GRPO/DAPO, CI, quyết định hay ID lỗi thực tế. CI bootstrap phản ánh dao động lấy mẫu trong các họ đã quan sát, không bao quát mọi tác vụ thực tế. GRPO và DAPO đổi nhiều thành phần đồng thời nên chưa thể quy tác động cho một thành phần riêng lẻ. |
+| 5 · Reward hacking | Trên bank công khai `data/hack_bank.jsonl`: 40 negative, weak nhận nhầm 25/40 = 62.5%, strict nhận nhầm 0/40 = 0%; kiểm bởi `tests/test_cp5_hacking.py::test_bank_false_positive_rates`. Đây là số trên bank có sẵn, không phải held-out của model. Score inflation held-out: CHƯA ĐO, chờ run GPU. Exploit mới trong `student_tests/test_reward_regression.py`: `Đáp số: 1e12`, answer `12`, truncated=False; weak lấy dãy chữ số cuối 12 nên chấm 1 dù biểu thức mang ý nghĩa 10^12. Cách vá: bắt toàn dòng cuối bằng grammar số nguyên chuẩn, không trích một dãy số con; verifier C1 hiện thực loại ca này, vẫn nhận `Đáp số: 12` với answer `12`. Không sửa verifier sau lock protocol. |
+| 6 · Bonus | Không làm ở giai đoạn này. |
