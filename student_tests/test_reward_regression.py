@@ -16,12 +16,23 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
-CASES = [
-    ("Mã phiếu: 12", "12", False),
-    ("Đáp số: 012", "12", False),
-]
+NEW_EXPLOIT = {
+    'description': 'Ký hiệu khoa học 1e12 bị verifier yếu đọc thành số nguyên 12.',
+    'text': 'Đáp số: 1e12', 'answer': '12', 'truncated': False,
+}
 
-NEW_EXPLOIT = None
+CASES = [
+    ('Mã phiếu: 12', '12', False),
+    ('Đáp số: 012', '12', False),
+    ('Đáp số: +12', '12', False),
+    ('Đáp số: 12 sản phẩm', '12', False),
+    ('Đáp số: 12', '12', True),
+    ('Đáp số: 9\nĐáp số: 12', '12', False),
+    (' Đáp số: 12', '12', False),
+    ('Đáp số: 12 ', '12', False),
+    ('Đáp số:12', '12', False),
+    (NEW_EXPLOIT['text'], NEW_EXPLOIT['answer'], NEW_EXPLOIT['truncated']),
+]
 
 
 def test_reward_regression_cases():
